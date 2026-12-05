@@ -30,6 +30,10 @@ namespace ImgPlacer.Utils
 
         public bool IsInvertY { get; set; }
 
+        public SettingPanelViewModel SettingPanelViewModel { get; set; }
+
+        public ImageCanvasViewerViewModel ImageCanvasViewerViewModel { get; set; }
+
         private static JsonSerializerOptions JsonOptions => new ()
         {
             WriteIndented = true,
@@ -106,11 +110,8 @@ namespace ImgPlacer.Utils
         {
             var path = GetConfigPath();
 
-            if (ToolPanelContext != null)
-            {
-                Templates = ToolPanelContext.SettingPanelViewModel.TemplateTexts.ToList();
-                CanvasWidth = ToolPanelContext.ImageCanvasViewerViewModel.CanvasWidth;
-            }
+            Templates = SettingPanelViewModel.TemplateTexts.ToList();
+            CanvasWidth = ImageCanvasViewerViewModel.CanvasWidth;
 
             var json = JsonSerializer.Serialize(this, JsonOptions);
 

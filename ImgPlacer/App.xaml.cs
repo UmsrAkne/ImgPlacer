@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using ImgPlacer.Utils;
+using ImgPlacer.ViewModels;
 using ImgPlacer.Views;
 using Prism.Ioc;
 
@@ -24,6 +25,15 @@ public partial class App
 
         // DI からも参照できるようにシングルトン登録
         containerRegistry.RegisterInstance(Settings);
+
+        containerRegistry.RegisterSingleton<ImageCanvasViewerViewModel>();
+        containerRegistry.RegisterSingleton<ImageLayerManagerViewModel>();
+
+        containerRegistry.RegisterSingleton<IToolPanelViewModel, CanvasSliderPanelViewModel>();
+        containerRegistry.RegisterSingleton<IToolPanelViewModel, XElementInputPanelViewModel>();
+        containerRegistry.RegisterSingleton<IToolPanelViewModel, CopyHistoryListViewModel>();
+        containerRegistry.RegisterSingleton<IToolPanelViewModel, XmlEditorPanelViewModel>();
+        containerRegistry.RegisterSingleton<IToolPanelViewModel, SettingPanelViewModel>();
     }
 
     protected override void OnExit(ExitEventArgs e)

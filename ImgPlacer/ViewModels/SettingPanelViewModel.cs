@@ -9,30 +9,35 @@ namespace ImgPlacer.ViewModels
 {
     public class SettingPanelViewModel : BindableBase, IToolPanelViewModel
     {
-        private readonly ToolPanelContext toolPanelContext;
+        private readonly ImageCanvasViewerViewModel imageCanvasViewerViewModel;
+        private readonly ImageLayerManagerViewModel imageLayerManagerViewModel;
         private bool isExpanded;
         private bool visibleFourthLayer = true;
         private double canvasWidth;
         private bool isInvertY;
 
-        public SettingPanelViewModel(ToolPanelContext context)
+        public SettingPanelViewModel(
+            ImageCanvasViewerViewModel imageCanvasViewerViewModel,
+            ImageLayerManagerViewModel imageLayerManagerViewModel)
         {
             var def = AppSettings.LoadOrDefault();
             TemplateTexts = new ObservableCollection<TemplateText>(def.Templates);
             IsInvertY = def.IsInvertY;
-            toolPanelContext = context;
             AddDefaultTemplatesIfEmpty();
+
+            this.imageCanvasViewerViewModel = imageCanvasViewerViewModel;
+            this.imageLayerManagerViewModel = imageLayerManagerViewModel;
         }
 
         public double CanvasWidth
         {
-            get => toolPanelContext.ImageCanvasViewerViewModel.CanvasWidth;
+            get => imageCanvasViewerViewModel.CanvasWidth;
             set
             {
                 if (SetProperty(ref canvasWidth, value))
                 {
                     AppSettings.CanvasWidth = value;
-                    toolPanelContext.ImageCanvasViewerViewModel.CanvasWidth = value;
+                    imageCanvasViewerViewModel.CanvasWidth = value;
                 }
             }
         }
@@ -58,7 +63,7 @@ namespace ImgPlacer.ViewModels
 
         public DelegateCommand ToggleFourthLayerVisibilityCommand => new (() =>
         {
-            toolPanelContext.ImageLayerManagerViewModel.IsFourthColumnVisible = VisibleFourthLayer;
+            imageLayerManagerViewModel.IsFourthColumnVisible = VisibleFourthLayer;
         });
 
         public DelegateCommand SetDefaultTemplatesCommand => new DelegateCommand(() =>

@@ -11,6 +11,7 @@ namespace ImgPlacer.ViewModels
     // ReSharper disable once ClassNeverInstantiated.Global
     public class ImageCanvasViewerViewModel : BindableBase
     {
+        private readonly ImageLayerManagerViewModel imageLayerManagerViewModel;
         private double offsetX;
         private double offsetY;
         private double zoom = 1.0;
@@ -20,6 +21,12 @@ namespace ImgPlacer.ViewModels
         private double canvasWidth;
         private ObservableCollection<ImageListViewModel> layers;
         private bool isInfoHighlighted;
+
+        public ImageCanvasViewerViewModel(ImageLayerManagerViewModel imageLayerManagerViewModel)
+        {
+            this.imageLayerManagerViewModel = imageLayerManagerViewModel;
+            Layers = imageLayerManagerViewModel.Layers;
+        }
 
         public DelegateCommand<ImageAnchor?> SetPositionCommand => new((param) =>
         {
@@ -253,7 +260,7 @@ namespace ImgPlacer.ViewModels
         public ImageCanvasViewerViewModel GetClone()
         {
             var cloneList = Layers.Select(i => i.GetClone()).ToList();
-            var vm = new ImageCanvasViewerViewModel
+            var vm = new ImageCanvasViewerViewModel(imageLayerManagerViewModel)
             {
                 OffsetX = OffsetX,
                 OffsetY = OffsetY,

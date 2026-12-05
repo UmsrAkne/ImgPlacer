@@ -16,6 +16,18 @@ namespace ImgPlacer.ViewModels
         private int columnsCount;
         private bool isFourthColumnVisible;
 
+        public ImageLayerManagerViewModel()
+        {
+            Layers = new ObservableCollection<ImageListViewModel>
+            {
+                // A, B, C, D の4リストを作成し、各レイヤーに先頭文字フィルタを設定
+                new () { FilterPrefix = "A", },
+                new () { FilterPrefix = "B", },
+                new () { FilterPrefix = "C", },
+                new () { FilterPrefix = "D", },
+            };
+        }
+
         public ObservableCollection<ImageListViewModel> Layers
         {
             get => layers;
@@ -50,8 +62,6 @@ namespace ImgPlacer.ViewModels
         /// </summary>
         public int ColumnsCount { get => columnsCount; private set => SetProperty(ref columnsCount, value); }
 
-        public ToolPanelContext ToolPanelContext { private get; set; }
-
         public bool IsFourthColumnVisible
         {
             get => isFourthColumnVisible;
@@ -61,6 +71,8 @@ namespace ImgPlacer.ViewModels
                 ColumnsCount = value ? 4 : 3;
             }
         }
+
+        public ImageCanvasViewerViewModel ImageCanvasViewerViewModel { get; set; }
 
         public AsyncRelayCommand<string> LoadImagesCommand => new (async (param) =>
         {
@@ -93,7 +105,7 @@ namespace ImgPlacer.ViewModels
 
             if (leadingImage != null)
             {
-                ToolPanelContext.ImageCanvasViewerViewModel.CanvasWidth = leadingImage.Thumbnail.Width;
+                ImageCanvasViewerViewModel.CanvasWidth = leadingImage.Thumbnail.Width;
             }
         });
 
@@ -118,10 +130,10 @@ namespace ImgPlacer.ViewModels
             if (e.PropertyName == nameof(ImageListViewModel.SelectedImage))
             {
                 await ApplyPrimarySelectionFilterToOtherLayers();
-                ToolPanelContext.ImageCanvasViewerViewModel.ImageWidth
+                ImageCanvasViewerViewModel.ImageWidth
                     = PrimaryLayer.SelectedImage?.Thumbnail.Width ?? 0;
 
-                ToolPanelContext.ImageCanvasViewerViewModel.ImageHeight
+                ImageCanvasViewerViewModel.ImageHeight
                     = PrimaryLayer.SelectedImage?.Thumbnail.Height ?? 0;
             }
         }

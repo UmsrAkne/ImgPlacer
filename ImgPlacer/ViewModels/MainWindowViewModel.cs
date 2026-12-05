@@ -1,8 +1,8 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
-using System.Xml.Linq;
 using ImgPlacer.Enums;
 using ImgPlacer.Utils;
 using Prism.Commands;
@@ -15,24 +15,21 @@ public class MainWindowViewModel : BindableBase
     private readonly ToolPanelContext context;
     private string title = "ImgPlacer";
 
-    public MainWindowViewModel()
+    public MainWindowViewModel(
+        ImageLayerManagerViewModel imageLayerManagerViewModel,
+        ImageCanvasViewerViewModel imageCanvasViewerViewModel,
+        IEnumerable<IToolPanelViewModel> toolPanelViewModels)
     {
-        ImageLayerManagerViewModel = new ImageLayerManagerViewModel();
-        ImageCanvasViewerViewModel = new ImageCanvasViewerViewModel();
-        CanvasSliderPanelViewModel = new CanvasSliderPanelViewModel(ImageCanvasViewerViewModel);
-        var layers = new ObservableCollection<ImageListViewModel>
-        {
-            // A, B, C, D の4リストを作成し、各レイヤーに先頭文字フィルタを設定
-            new () { FilterPrefix = "A", },
-            new () { FilterPrefix = "B", },
-            new () { FilterPrefix = "C", },
-            new () { FilterPrefix = "D", },
-        };
+        ImageCanvasViewerViewModel = imageCanvasViewerViewModel;
+        ImageLayerManagerViewModel = imageLayerManagerViewModel;
+        ImageLayerManagerViewModel.ImageCanvasViewerViewModel = ImageCanvasViewerViewModel;
 
-        ImageLayerManagerViewModel.Layers = layers;
-        ImageCanvasViewerViewModel.Layers = layers;
-        XElementInputPanelViewModel = new XElementInputPanelViewModel(ImageCanvasViewerViewModel);
-        CopyHistoryListViewModel = new CopyHistoryListViewModel(XElementInputPanelViewModel);
+        var panelVms = toolPanelViewModels.ToList();
+        CanvasSliderPanelViewModel = panelVms.OfType<CanvasSliderPanelViewModel>().FirstOrDefault();
+        XElementInputPanelViewModel = panelVms.OfType<XElementInputPanelViewModel>().FirstOrDefault();
+        CopyHistoryListViewModel = panelVms.OfType<CopyHistoryListViewModel>().FirstOrDefault();
+        XmlEditorPanelViewModel = panelVms.OfType<XmlEditorPanelViewModel>().FirstOrDefault();
+        SettingPanelViewModel = panelVms.OfType<SettingPanelViewModel>().FirstOrDefault();
 
         context = new ToolPanelContext
         {
@@ -43,20 +40,13 @@ public class MainWindowViewModel : BindableBase
             CopyHistoryListViewModel = CopyHistoryListViewModel,
         };
 
-        XmlEditorPanelViewModel = new XmlEditorPanelViewModel(context);
-        SettingPanelViewModel = new SettingPanelViewModel(context);
-        ImageLayerManagerViewModel.ToolPanelContext = context;
+        foreach (var vm in panelVms)
+        {
+            ToolPanelViewModelCollection.Add(vm);
+        }
 
-        context.XmlEditorPanelViewModel = XmlEditorPanelViewModel;
-        context.SettingPanelViewModel = SettingPanelViewModel;
-
-        ToolPanelViewModelCollection.Add(CanvasSliderPanelViewModel);
-        ToolPanelViewModelCollection.Add(XElementInputPanelViewModel);
-        ToolPanelViewModelCollection.Add(CopyHistoryListViewModel);
-        ToolPanelViewModelCollection.Add(XmlEditorPanelViewModel);
-        ToolPanelViewModelCollection.Add(SettingPanelViewModel);
-
-        App.Settings.ToolPanelContext = context;
+        App.Settings.SettingPanelViewModel = SettingPanelViewModel;
+        App.Settings.ImageCanvasViewerViewModel = ImageCanvasViewerViewModel;
 
         SetDebugData();
     }

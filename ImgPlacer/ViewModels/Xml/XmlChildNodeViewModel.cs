@@ -62,7 +62,7 @@ namespace ImgPlacer.ViewModels.Xml
             Parent.MoveChild(i, i + moveCount);
         }
 
-        public void PerformAction(ToolPanelContext context)
+        public void PerformAction(XElementInputPanelViewModel xElementInputPanelVm)
         {
             Console.WriteLine("XmlChildNodeViewModel.PerformAction() execute");
 
@@ -74,7 +74,7 @@ namespace ImgPlacer.ViewModels.Xml
             var attr = Source.Attributes().FirstOrDefault(a => a.Name.LocalName == "name");
             if (attr?.Value == nameof(AnimationName.Image).ToLower() || attr?.Value == nameof(AnimationName.Draw).ToLower())
             {
-                context.XElementInputPanelViewModel.ApplyFromString(Source.ToString());
+               xElementInputPanelVm.ApplyFromString(Source.ToString());
             }
         }
     }

@@ -13,19 +13,14 @@ namespace ImgPlacer.ViewModels
 {
     public class XmlEditorPanelViewModel : BindableBase, IToolPanelViewModel
     {
-        private readonly ToolPanelContext toolPanelContext;
-
+        private readonly XElementInputPanelViewModel xElementInputPanelVm;
         private bool isExpanded;
         private XDocument loadedDocument;
         private IXmlNode selectedItem;
 
-        public XmlEditorPanelViewModel(ToolPanelContext toolPanelContext)
+        public XmlEditorPanelViewModel(XElementInputPanelViewModel xElementInputPanelVm)
         {
-            this.toolPanelContext = toolPanelContext;
-        }
-
-        public XmlEditorPanelViewModel()
-        {
+            this.xElementInputPanelVm = xElementInputPanelVm;
         }
 
         public XDocument LoadedDocument
@@ -150,7 +145,7 @@ namespace ImgPlacer.ViewModels
                 return;
             }
 
-            SelectedItem.PerformAction(toolPanelContext);
+            SelectedItem.PerformAction(xElementInputPanelVm);
         });
 
         public DelegateCommand ToggleExpandedCommand => new(() =>

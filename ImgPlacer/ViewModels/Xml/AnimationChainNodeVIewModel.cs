@@ -67,7 +67,7 @@ namespace ImgPlacer.ViewModels.Xml
             }
         }
 
-        public void PerformAction(ToolPanelContext context)
+        public void PerformAction(XElementInputPanelViewModel xElementInputPanelVm)
         {
             Console.WriteLine("AnimationChainNodeViewModel.PerformAction() execute");
         }

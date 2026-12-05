@@ -22,6 +22,6 @@ namespace ImgPlacer.ViewModels.Xml
 
         void MoveChild(int oldIndex, int moveCount);
 
-        void PerformAction(ToolPanelContext context);
+        void PerformAction(XElementInputPanelViewModel xElementInputPanelVm);
     }
 }
