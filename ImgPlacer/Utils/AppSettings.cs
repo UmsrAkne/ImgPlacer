@@ -25,10 +25,11 @@ namespace ImgPlacer.Utils
 
         public List<TemplateText> Templates { get; set; } = new ();
 
-        [JsonIgnore]
-        public ToolPanelContext ToolPanelContext { private get; set; }
-
         public bool IsInvertY { get; set; }
+
+        public SettingPanelViewModel SettingPanelViewModel { get; set; }
+
+        public ImageCanvasViewerViewModel ImageCanvasViewerViewModel { get; set; }
 
         private static JsonSerializerOptions JsonOptions => new ()
         {
@@ -100,17 +101,13 @@ namespace ImgPlacer.Utils
 
         /// <summary>
         /// このオブジェクトをシリアライズします。
-        /// ToolPanelContext プロパティに値がセットされている場合、そこから値を読み取って更新してからシリアライズします。
         /// </summary>
         public void Save()
         {
             var path = GetConfigPath();
 
-            if (ToolPanelContext != null)
-            {
-                Templates = ToolPanelContext.SettingPanelViewModel.TemplateTexts.ToList();
-                CanvasWidth = ToolPanelContext.ImageCanvasViewerViewModel.CanvasWidth;
-            }
+            Templates = SettingPanelViewModel.TemplateTexts.ToList();
+            CanvasWidth = ImageCanvasViewerViewModel.CanvasWidth;
 
             var json = JsonSerializer.Serialize(this, JsonOptions);
 

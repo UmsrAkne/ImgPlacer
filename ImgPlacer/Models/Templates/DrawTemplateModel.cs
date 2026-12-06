@@ -1,4 +1,4 @@
-﻿using ImgPlacer.ViewModels;
+using System.Linq;
 
 namespace ImgPlacer.Models.Templates
 {
@@ -12,14 +12,14 @@ namespace ImgPlacer.Models.Templates
 
         public string D { get; set; }
 
-        public static DrawTemplateModel ToTemplateModel(ToolPanelContext panelContext)
+        public static DrawTemplateModel Create(TemplateSourceData sourceData)
         {
             var model = new DrawTemplateModel();
-            var layers = panelContext.ImageLayerManagerViewModel.Layers;
-            model.A = layers[0].SelectedImage?.FileName;
-            model.B = layers[1].SelectedImage?.FileName;
-            model.C = layers[2].SelectedImage?.FileName;
-            model.D = layers[3].SelectedImage?.FileName;
+            var fileNames = sourceData.LayerFileNames;
+            model.A = fileNames.ElementAtOrDefault(0);
+            model.B = fileNames.ElementAtOrDefault(1);
+            model.C = fileNames.ElementAtOrDefault(2);
+            model.D = fileNames.ElementAtOrDefault(3);
 
             return model;
         }

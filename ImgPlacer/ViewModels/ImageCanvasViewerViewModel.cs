@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using ImgPlacer.Enums;
@@ -11,6 +13,7 @@ namespace ImgPlacer.ViewModels
     // ReSharper disable once ClassNeverInstantiated.Global
     public class ImageCanvasViewerViewModel : BindableBase
     {
+        private readonly ImageLayerManagerViewModel imageLayerManagerViewModel;
         private double offsetX;
         private double offsetY;
         private double zoom = 1.0;
@@ -21,11 +24,26 @@ namespace ImgPlacer.ViewModels
         private ObservableCollection<ImageListViewModel> layers;
         private bool isInfoHighlighted;
 
+        public ImageCanvasViewerViewModel()
+            : this(null)
+        {
+        }
+
+        public ImageCanvasViewerViewModel(ImageLayerManagerViewModel imageLayerManagerViewModel)
+        {
+            this.imageLayerManagerViewModel = imageLayerManagerViewModel;
+            if (imageLayerManagerViewModel != null)
+            {
+                Layers = imageLayerManagerViewModel.Layers;
+                imageLayerManagerViewModel.PropertyChanged += OnLayerManagerPropertyChanged;
+            }
+        }
+
         public DelegateCommand<ImageAnchor?> SetPositionCommand => new((param) =>
         {
             if (!param.HasValue)
             {
-                throw new System.InvalidOperationException("param is null");
+                throw new InvalidOperationException("param is null");
             }
 
             SetImagePosition(param.Value);
@@ -252,8 +270,8 @@ namespace ImgPlacer.ViewModels
 
         public ImageCanvasViewerViewModel GetClone()
         {
-            var cloneList = Layers.Select(i => i.GetClone()).ToList();
-            var vm = new ImageCanvasViewerViewModel
+            var cloneList = Layers?.Select(i => i.GetClone()).ToList() ?? new List<ImageListViewModel>();
+            var vm = new ImageCanvasViewerViewModel()
             {
                 OffsetX = OffsetX,
                 OffsetY = OffsetY,
@@ -266,6 +284,27 @@ namespace ImgPlacer.ViewModels
             };
 
             return vm;
+        }
+
+        private void OnLayerManagerPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (imageLayerManagerViewModel == null)
+            {
+                return;
+            }
+
+            if (e.PropertyName == nameof(ImageLayerManagerViewModel.SuggestedCanvasWidth))
+            {
+                CanvasWidth = imageLayerManagerViewModel.SuggestedCanvasWidth;
+            }
+            else if (e.PropertyName == nameof(ImageLayerManagerViewModel.PrimaryImageWidth))
+            {
+                ImageWidth = imageLayerManagerViewModel.PrimaryImageWidth;
+            }
+            else if (e.PropertyName == nameof(ImageLayerManagerViewModel.PrimaryImageHeight))
+            {
+                ImageHeight = imageLayerManagerViewModel.PrimaryImageHeight;
+            }
         }
     }
 }

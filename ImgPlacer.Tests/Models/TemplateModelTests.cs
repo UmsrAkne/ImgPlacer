@@ -1,5 +1,6 @@
-﻿using ImgPlacer.Models;
-using ImgPlacer.ViewModels;
+using System.Windows;
+using ImgPlacer.Models;
+using ImgPlacer.Models.Templates;
 
 namespace ImgPlacer.Tests.Models
 {
@@ -7,41 +8,20 @@ namespace ImgPlacer.Tests.Models
     public class TemplateModelTests
     {
         [Test]
-        public void ToTemplateModel_MapsLayerFileNamesAndViewerState()
+        public void Create_TemplateModel_MapsCorrectly()
         {
-            var layerManager = new ImageLayerManagerViewModel
+            var sourceData = new TemplateSourceData
             {
-                Layers =
-                [
-                    new () { SelectedImage = new ImageItem { FileName = "A.png", }, },
-                    new () { SelectedImage = new ImageItem { FileName = "B.png", }, },
-                    new () { SelectedImage = new ImageItem { FileName = "C.png", }, },
-                    new () { SelectedImage = new ImageItem { FileName = "D.png", }, },
-                ],
+                LayerFileNames = new[] { "A.png", "B.png", "C.png", "D.png" },
+                Canvas = new CanvasPlacementParameters
+                {
+                    CenterOffset = new Point(10.5, 20.8),
+                    Zoom = 2.0,
+                    InvertY = true,
+                },
             };
 
-            var viewer = new ImageCanvasViewerViewModel
-            {
-                CanvasWidth = 800,
-                CanvasHeight = 600,
-                ImageWidth = 200,
-                ImageHeight = 100,
-                Zoom = 2.0,
-                OffsetX = 10.0,
-                OffsetY = -20.0,
-            };
-
-            var context = new ToolPanelContext
-            {
-                ImageLayerManagerViewModel = layerManager,
-                ImageCanvasViewerViewModel = viewer,
-            };
-
-            var model = TemplateModel.ToTemplateModel(context, true);
-
-            var centered = viewer.GetCenteredOffset();
-            var expectedX = (int)centered.X; // ToTemplateModel casts to int (truncate)
-            var expectedY = (int)centered.Y * -1;
+            var model = TemplateModel.Create(sourceData);
 
             Assert.Multiple(() =>
             {
@@ -49,9 +29,81 @@ namespace ImgPlacer.Tests.Models
                 Assert.That(model.B, Is.EqualTo("B.png"));
                 Assert.That(model.C, Is.EqualTo("C.png"));
                 Assert.That(model.D, Is.EqualTo("D.png"));
-                Assert.That(model.X, Is.EqualTo(expectedX));
-                Assert.That(model.Y, Is.EqualTo(expectedY));
-                Assert.That(model.Scale, Is.EqualTo(viewer.Zoom.ToString("0.00")));
+                Assert.That(model.X, Is.EqualTo(10));
+                Assert.That(model.Y, Is.EqualTo(-20));
+                Assert.That(model.Scale, Is.EqualTo("2.00"));
+            });
+        }
+
+        [Test]
+        public void Create_TemplateModel_FewerLayers_DoesNotThrow()
+        {
+            var sourceData = new TemplateSourceData
+            {
+                LayerFileNames = new[] { "A.png" },
+                Canvas = new CanvasPlacementParameters
+                {
+                    CenterOffset = new Point(5, 5),
+                    Zoom = 1.0,
+                    InvertY = false,
+                },
+            };
+
+            var model = TemplateModel.Create(sourceData);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(model.A, Is.EqualTo("A.png"));
+                Assert.That(model.B, Is.Null);
+                Assert.That(model.C, Is.Null);
+                Assert.That(model.D, Is.Null);
+                Assert.That(model.X, Is.EqualTo(5));
+                Assert.That(model.Y, Is.EqualTo(5));
+                Assert.That(model.Scale, Is.EqualTo("1.00"));
+            });
+        }
+
+        [Test]
+        public void Create_DrawTemplateModel_MapsCorrectly()
+        {
+            var sourceData = new TemplateSourceData
+            {
+                LayerFileNames = new[] { "A.png", "B.png" },
+            };
+
+            var model = DrawTemplateModel.Create(sourceData);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(model.A, Is.EqualTo("A.png"));
+                Assert.That(model.B, Is.EqualTo("B.png"));
+                Assert.That(model.C, Is.Null);
+                Assert.That(model.D, Is.Null);
+            });
+        }
+
+        [Test]
+        public void Create_SlideTemplateModel_MapsCorrectly()
+        {
+            var sourceData = new TemplateSourceData
+            {
+                Slide = new SlideParameters
+                {
+                    Duration = 1000.5,
+                    Distance = 250.2,
+                    Degree = 45.9,
+                    RepeatCount = 3,
+                },
+            };
+
+            var model = SlideTemplateModel.Create(sourceData);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(model.Duration, Is.EqualTo(1000));
+                Assert.That(model.Distance, Is.EqualTo(250));
+                Assert.That(model.Degree, Is.EqualTo(45));
+                Assert.That(model.RepeatCount, Is.EqualTo(3));
             });
         }
     }
