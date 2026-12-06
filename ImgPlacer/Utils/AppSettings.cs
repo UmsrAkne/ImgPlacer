@@ -25,9 +25,6 @@ namespace ImgPlacer.Utils
 
         public List<TemplateText> Templates { get; set; } = new ();
 
-        [JsonIgnore]
-        public ToolPanelContext ToolPanelContext { private get; set; }
-
         public bool IsInvertY { get; set; }
 
         public SettingPanelViewModel SettingPanelViewModel { get; set; }
@@ -104,7 +101,6 @@ namespace ImgPlacer.Utils
 
         /// <summary>
         /// このオブジェクトをシリアライズします。
-        /// ToolPanelContext プロパティに値がセットされている場合、そこから値を読み取って更新してからシリアライズします。
         /// </summary>
         public void Save()
         {

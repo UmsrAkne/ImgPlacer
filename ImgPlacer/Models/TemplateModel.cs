@@ -1,5 +1,5 @@
-﻿using ImgPlacer.Models.Templates;
-using ImgPlacer.ViewModels;
+using System.Linq;
+using ImgPlacer.Models.Templates;
 
 namespace ImgPlacer.Models
 {
@@ -24,22 +24,22 @@ namespace ImgPlacer.Models
         /// </summary>
         public string Scale { get; set; }
 
-        public static TemplateModel ToTemplateModel(ToolPanelContext panelContext, bool invertY)
+        public static TemplateModel Create(TemplateSourceData sourceData)
         {
             var model = new TemplateModel();
-            var layers = panelContext.ImageLayerManagerViewModel.Layers;
-            model.A = layers[0].SelectedImage?.FileName;
-            model.B = layers[1].SelectedImage?.FileName;
-            model.C = layers[2].SelectedImage?.FileName;
-            model.D = layers[3].SelectedImage?.FileName;
-            model.X = (int)panelContext.ImageCanvasViewerViewModel.GetCenteredOffset().X;
-            model.Y = (int)panelContext.ImageCanvasViewerViewModel.GetCenteredOffset().Y;
-            if (invertY)
+            var fileNames = sourceData.LayerFileNames;
+            model.A = fileNames.ElementAtOrDefault(0);
+            model.B = fileNames.ElementAtOrDefault(1);
+            model.C = fileNames.ElementAtOrDefault(2);
+            model.D = fileNames.ElementAtOrDefault(3);
+            model.X = (int)sourceData.Canvas.CenterOffset.X;
+            model.Y = (int)sourceData.Canvas.CenterOffset.Y;
+            if (sourceData.Canvas.InvertY)
             {
                 model.Y = -model.Y;
             }
 
-            model.Scale = panelContext.ImageCanvasViewerViewModel.Zoom.ToString("0.00");
+            model.Scale = sourceData.Canvas.Zoom.ToString("0.00");
 
             return model;
         }

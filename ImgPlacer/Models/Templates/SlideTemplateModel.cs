@@ -1,5 +1,3 @@
-﻿using ImgPlacer.ViewModels;
-
 namespace ImgPlacer.Models.Templates
 {
     public class SlideTemplateModel : ITemplateModel
@@ -12,14 +10,14 @@ namespace ImgPlacer.Models.Templates
 
         public int RepeatCount { get; set; }
 
-        public static SlideTemplateModel ToTemplateModel(ToolPanelContext panelContext)
+        public static SlideTemplateModel Create(TemplateSourceData sourceData)
         {
             var model = new SlideTemplateModel
             {
-                Duration = panelContext.CanvasSliderPanelViewModel.Duration,
-                Distance = panelContext.CanvasSliderPanelViewModel.Distance,
-                Degree = panelContext.CanvasSliderPanelViewModel.Degree,
-                RepeatCount = panelContext.CanvasSliderPanelViewModel.RepeatCount,
+                Duration = (int)sourceData.Slide.Duration,
+                Distance = (int)sourceData.Slide.Distance,
+                Degree = (int)sourceData.Slide.Degree,
+                RepeatCount = sourceData.Slide.RepeatCount,
             };
 
             return model;
