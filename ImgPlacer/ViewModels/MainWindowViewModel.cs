@@ -22,7 +22,6 @@ public class MainWindowViewModel : BindableBase
     {
         ImageCanvasViewerViewModel = imageCanvasViewerViewModel;
         ImageLayerManagerViewModel = imageLayerManagerViewModel;
-        ImageLayerManagerViewModel.ImageCanvasViewerViewModel = ImageCanvasViewerViewModel;
 
         var panelVms = toolPanelViewModels.ToList();
         CanvasSliderPanelViewModel = panelVms.OfType<CanvasSliderPanelViewModel>().FirstOrDefault();
