@@ -9,6 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:system="clr-namespace:System;assembly=System.Runtime"
     xmlns:viewModels="clr-namespace:ImgPlacer.ViewModels"
+    xmlns:views="clr-namespace:ImgPlacer.Views"
     d:DataContext="{d:DesignInstance viewModels:CanvasSliderPanelViewModel}"
     mc:Ignorable="d">
 
@@ -36,7 +37,28 @@
                         HorizontalContentAlignment="Center"
                         LostKeyboardFocus="DistanceInput_LostKeyboardFocus"
                         PreviewKeyDown="DistanceInput_PreviewKeyDown"
-                        Text="{Binding Distance, Mode=OneWay}" />
+                        Text="{Binding Distance, Mode=OneWay}">
+                        <TextBox.InputBindings>
+                            <KeyBinding
+                                Key="Up"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int 20}" />
+                            <KeyBinding
+                                Key="Down"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int -20}" />
+                            <KeyBinding
+                                Key="Up"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int 100}"
+                                Modifiers="Shift" />
+                            <KeyBinding
+                                Key="Down"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int -100}"
+                                Modifiers="Shift" />
+                        </TextBox.InputBindings>
+                    </TextBox>
                 </StackPanel>
             </StackPanel>
 
