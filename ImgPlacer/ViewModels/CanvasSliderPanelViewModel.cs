@@ -23,8 +23,8 @@ namespace ImgPlacer.ViewModels
         private double originalOffsetX;
         private double originalOffsetY;
         private bool isExpanded;
-        private string preset;
-        private bool isRepeatCustom;
+        private string preset = "1";
+        private int customRepeatCount = 1;
 
         public CanvasSliderPanelViewModel(ImageCanvasViewerViewModel imageCanvasViewerViewModel)
         {
@@ -39,11 +39,31 @@ namespace ImgPlacer.ViewModels
 
         public int Duration { get => duration; set => SetProperty(ref duration, value); }
 
-        public int RepeatCount { get => repeatCount; set => SetProperty(ref repeatCount, value); }
+        public int RepeatCount
+        {
+            get => repeatCount;
+            set
+            {
+                if (IsRepeatCustom)
+                {
+                    customRepeatCount = value;
+                }
+
+                SetProperty(ref repeatCount, value);
+            }
+        }
 
         public int Delay { get => delay; set => SetProperty(ref delay, value); }
 
         public int Interval { get => interval; set => SetProperty(ref interval, value); }
+
+        public DelegateCommand<int?> DistanceUpDownCommand => new ((value) =>
+        {
+            if (value.HasValue)
+            {
+                Distance += value.Value;
+            }
+        });
 
         public DelegateCommand SlideCommand => new DelegateCommand(() =>
         {
@@ -130,26 +150,45 @@ namespace ImgPlacer.ViewModels
 
         public bool IsExpanded { get => isExpanded; set => SetProperty(ref isExpanded, value); }
 
-        public bool IsRepeatCustom { get => isRepeatCustom; set => SetProperty(ref isRepeatCustom, value); }
+        public bool IsRepeatCustom => RepeatPreset == "Custom";
+
+        public bool IsRepeatZero { get => RepeatPreset == "0"; set { if (value) RepeatPreset = "0"; } }
+
+        public bool IsRepeatOne { get => RepeatPreset == "1"; set { if (value) RepeatPreset = "1"; } }
+
+        public bool IsRepeatInfinite { get => RepeatPreset == "∞"; set { if (value) RepeatPreset = "∞"; } }
+
+        public bool IsRepeatCustomSelected { get => IsRepeatCustom; set { if (value) RepeatPreset = "Custom"; } }
 
         public string RepeatPreset
         {
             get => preset;
             set
             {
+                if (value is not ("0" or "1" or "∞" or "Custom"))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+
+                if (preset == value)
+                {
+                    return;
+                }
+
                 preset = value;
-                RaisePropertyChanged();
-
-                IsRepeatCustom = value.EndsWith("Custom");
-                var cnt = value.Substring(value.Length - 1, 1);
-
-                RepeatCount = cnt switch
+                RepeatCount = value switch
                 {
                     "0" => 0,
                     "1" => 1,
-                    "∞" => 999,   // or int.MaxValue
-                    _ => RepeatCount,
+                    "∞" => 999,
+                    _ => customRepeatCount,
                 };
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(IsRepeatCustom));
+                RaisePropertyChanged(nameof(IsRepeatZero));
+                RaisePropertyChanged(nameof(IsRepeatOne));
+                RaisePropertyChanged(nameof(IsRepeatInfinite));
+                RaisePropertyChanged(nameof(IsRepeatCustomSelected));
             }
         }
 
