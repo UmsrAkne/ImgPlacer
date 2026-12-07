@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Xml.Linq;
 using ImgPlacer.Enums;
 using ImgPlacer.ViewModels.Xml;

@@ -1,8 +1,6 @@
-﻿using System.Windows.Controls;
+﻿namespace ImgPlacer.Views.Controls;
 
-namespace ImgPlacer.Views.Controls;
-
-public partial class CopyHistoryList : UserControl
+public partial class CopyHistoryList
 {
     public CopyHistoryList()
     {
