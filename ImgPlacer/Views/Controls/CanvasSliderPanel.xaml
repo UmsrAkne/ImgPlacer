@@ -11,7 +11,17 @@
     xmlns:viewModels="clr-namespace:ImgPlacer.ViewModels"
     xmlns:views="clr-namespace:ImgPlacer.Views"
     d:DataContext="{d:DesignInstance viewModels:CanvasSliderPanelViewModel}"
+    Focusable="True"
     mc:Ignorable="d">
+
+    <i:Interaction.Behaviors>
+        <!-- Spaceキー長押しでプレビューを実行 -->
+        <behaviors:KeyHoldBehavior
+            ListenOnWindow="True"
+            PressCommand="{Binding SlideHoldPressCommand}"
+            ReleaseCommand="{Binding SlideHoldReleaseCommand}"
+            TargetKey="Space" />
+    </i:Interaction.Behaviors>
 
     <StackPanel Margin="10">
         <StackPanel Orientation="Horizontal">
