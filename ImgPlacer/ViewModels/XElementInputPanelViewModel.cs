@@ -12,8 +12,8 @@ namespace ImgPlacer.ViewModels
     // ReSharper disable once ClassNeverInstantiated.Global
     public class XElementInputPanelViewModel : BindableBase, IToolPanelViewModel
     {
-        private string inputText;
         private readonly ImageCanvasViewerViewModel imageCanvasViewerViewModel;
+        private string inputText;
         private bool isExpanded;
 
         public XElementInputPanelViewModel(ImageCanvasViewerViewModel canvasVm)

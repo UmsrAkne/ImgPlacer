@@ -1,8 +1,6 @@
-﻿using System.Windows.Controls;
-
-namespace ImgPlacer.Views.Controls
+﻿namespace ImgPlacer.Views.Controls
 {
-    public partial class SettingPanel : UserControl
+    public partial class SettingPanel
     {
         public SettingPanel()
         {

@@ -9,8 +9,19 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:system="clr-namespace:System;assembly=System.Runtime"
     xmlns:viewModels="clr-namespace:ImgPlacer.ViewModels"
+    xmlns:views="clr-namespace:ImgPlacer.Views"
     d:DataContext="{d:DesignInstance viewModels:CanvasSliderPanelViewModel}"
+    Focusable="True"
     mc:Ignorable="d">
+
+    <i:Interaction.Behaviors>
+        <!-- Spaceキー長押しでプレビューを実行 -->
+        <behaviors:KeyHoldBehavior
+            ListenOnWindow="True"
+            PressCommand="{Binding SlideHoldPressCommand}"
+            ReleaseCommand="{Binding SlideHoldReleaseCommand}"
+            TargetKey="Space" />
+    </i:Interaction.Behaviors>
 
     <StackPanel Margin="10">
         <StackPanel Orientation="Horizontal">
@@ -29,14 +40,35 @@
                             <behaviors:DistanceSliderDragPreviewBehavior />
                         </i:Interaction.Behaviors>
                     </Slider>
-                    <materialDesign:NumericUpDown
-                        Width="40"
+                    <TextBox
+                        x:Name="DistanceInput"
+                        Width="80"
                         Margin="10,0"
                         HorizontalContentAlignment="Center"
-                        Maximum="2000"
-                        Minimum="0"
-                        ValueStep="20"
-                        Value="{Binding Distance, Mode=TwoWay}" />
+                        LostKeyboardFocus="DistanceInput_LostKeyboardFocus"
+                        PreviewKeyDown="DistanceInput_PreviewKeyDown"
+                        Text="{Binding Distance, Mode=OneWay}">
+                        <TextBox.InputBindings>
+                            <KeyBinding
+                                Key="Up"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int 20}" />
+                            <KeyBinding
+                                Key="Down"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int -20}" />
+                            <KeyBinding
+                                Key="Up"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int 100}"
+                                Modifiers="Shift" />
+                            <KeyBinding
+                                Key="Down"
+                                Command="{Binding DistanceUpDownCommand}"
+                                CommandParameter="{views:Int -100}"
+                                Modifiers="Shift" />
+                        </TextBox.InputBindings>
+                    </TextBox>
                 </StackPanel>
             </StackPanel>
 
@@ -144,15 +176,30 @@
 
         <StackPanel Orientation="Horizontal">
             <TextBlock VerticalAlignment="Center" Text="Repeat:" />
-            <ComboBox
-                Width="80"
+            <RadioButton
                 Margin="10,0"
-                SelectedItem="{Binding RepeatPreset, Mode=TwoWay}">
-                <ComboBoxItem Content="0" />
-                <ComboBoxItem Content="1" />
-                <ComboBoxItem Content="∞" />
-                <ComboBoxItem Content="Custom" />
-            </ComboBox>
+                VerticalAlignment="Center"
+                Content="0"
+                GroupName="RepeatPreset"
+                IsChecked="{Binding IsRepeatZero, Mode=TwoWay}" />
+            <RadioButton
+                Margin="10,0"
+                VerticalAlignment="Center"
+                Content="1"
+                GroupName="RepeatPreset"
+                IsChecked="{Binding IsRepeatOne, Mode=TwoWay}" />
+            <RadioButton
+                Margin="10,0"
+                VerticalAlignment="Center"
+                Content="∞"
+                GroupName="RepeatPreset"
+                IsChecked="{Binding IsRepeatInfinite, Mode=TwoWay}" />
+            <RadioButton
+                Margin="10,0"
+                VerticalAlignment="Center"
+                Content="Custom"
+                GroupName="RepeatPreset"
+                IsChecked="{Binding IsRepeatCustomSelected, Mode=TwoWay}" />
 
             <TextBox
                 Width="60"

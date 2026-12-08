@@ -10,6 +10,52 @@ namespace ImgPlacer.Tests.ViewModels
         private static Rect Wall => new (0, 0, 100, 100);
 
         [Test]
+        public void Repeat_DefaultsToOne()
+        {
+            var vm = new CanvasSliderPanelViewModel(null!);
+
+            Assert.That(vm.RepeatPreset, Is.EqualTo("1"));
+            Assert.That(vm.RepeatCount, Is.EqualTo(1));
+            Assert.That(vm.IsRepeatOne, Is.True);
+            Assert.That(vm.IsRepeatCustom, Is.False);
+        }
+
+        [TestCase("0", 0)]
+        [TestCase("1", 1)]
+        [TestCase("∞", 999)]
+        public void Repeat_PresetSetsCount(string preset, int count)
+        {
+            var vm = new CanvasSliderPanelViewModel(null!) { RepeatPreset = "Custom", RepeatCount = 42 };
+
+            vm.RepeatPreset = preset;
+
+            Assert.That(vm.RepeatCount, Is.EqualTo(count));
+            Assert.That(vm.IsRepeatCustom, Is.False);
+        }
+
+        [Test]
+        public void Repeat_CustomValueIsRestoredAndSelectionNotifies()
+        {
+            var vm = new CanvasSliderPanelViewModel(null!);
+            var notifications = new List<string?>();
+            vm.PropertyChanged += (_, e) => notifications.Add(e.PropertyName);
+            vm.IsRepeatCustomSelected = true;
+            vm.RepeatCount = 42;
+            vm.IsRepeatInfinite = true;
+
+            Assert.That(vm.RepeatCount, Is.EqualTo(999));
+            Assert.That(vm.IsRepeatCustom, Is.False);
+            vm.IsRepeatCustomSelected = true;
+
+            Assert.That(vm.RepeatCount, Is.EqualTo(42));
+            Assert.That(vm.IsRepeatCustom, Is.True);
+            Assert.That(vm.IsRepeatInfinite, Is.False);
+            Assert.That(notifications, Does.Contain(nameof(vm.RepeatPreset)));
+            Assert.That(notifications, Does.Contain(nameof(vm.IsRepeatCustom)));
+            Assert.That(notifications, Does.Contain(nameof(vm.IsRepeatInfinite)));
+        }
+
+        [Test]
         public void Center_Right_HitsRightWall()
         {
             // 中心から右へ
