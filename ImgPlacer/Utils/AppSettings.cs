@@ -24,7 +24,7 @@ namespace ImgPlacer.Utils
 
         public List<TemplateText> Templates { get; set; } = new ();
 
-        public bool IsInvertY { get; set; }
+        public bool IsInvertY { get; set; } = true;
 
         public SettingPanelViewModel SettingPanelViewModel { get; set; }
 

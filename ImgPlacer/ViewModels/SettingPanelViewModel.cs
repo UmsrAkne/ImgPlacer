@@ -89,20 +89,20 @@ namespace ImgPlacer.ViewModels
 
             TemplateTexts.Add(new TemplateText
             {
-                ShortcutLabel = "Ctrl + I",
-                Text = @"<image a=""{{ a }}"" b=""{{ b }}""  c=""{{ c }}"" d=""{{ d }}"" x=""{{ x }}"" y=""{{ y }}""  scale=""{{ scale }}"" />",
+                ShortcutLabel = "Ctrl + Shift + I",
+                Text = @"<anime name=""image"" a=""{{ a }}"" b=""{{ b }}""  c=""{{ c }}"" d=""{{ d }}"" x=""{{ x }}"" y=""{{ y }}""  scale=""{{ scale }}"" />",
                 TemplateType = TemplateType.Image,
             });
             TemplateTexts.Add(new TemplateText
             {
-                ShortcutLabel = "Ctrl + D",
-                Text = @"<draw a=""{{ a }}"" b=""{{ b }}""  c=""{{ c }}"" d=""{{ d }}"" />",
+                ShortcutLabel = "Ctrl + Shift + D",
+                Text = @"<anime name=""draw"" b=""{{ b }}""  c=""{{ c }}"" d=""{{ d }}"" />",
                 TemplateType = TemplateType.Draw,
             });
             TemplateTexts.Add(new TemplateText
             {
                 ShortcutLabel = "Ctrl + S",
-                Text = @"<slide duration=""{{ duration }}"" distance=""{{ distance }}""  degree=""{{ degree }}"" repeatCount=""{{ repeatCount }}"" />",
+                Text = @"<anime name=""slide"" duration=""{{ duration }}"" distance=""{{ distance }}""  degree=""{{ degree }}"" repeatCount=""{{ repeatCount }}"" />",
                 TemplateType = TemplateType.Slide,
             });
         }
